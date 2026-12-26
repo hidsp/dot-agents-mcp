@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="510" viewBox="0 0 1000 510" role="img" aria-labelledby="title description">
+  <title id="title">dot-agents-mcp · Audit and repair</title>
+  <desc id="description">An MCP client spots one drifted target, previews a rule diff, repairs it with approval, and verifies all six targets.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#132638"/><stop offset="1" stop-color="#0b1220"/>
+    </linearGradient>
+  </defs>
+  <style>
+    text { font-family: 'DejaVu Sans Mono',monospace; fill:#e2edf6; font-size:17px }
+    .heading { font-size:22px; font-weight:bold }
+    .muted { fill:#94abc0; font-size:15px }
+    .cyan { fill:#67d8f6 }
+    .ok { fill:#70e1ba }
+    .warn { fill:#ffcc80 }
+    .preview { animation: preview 14s infinite }
+    .repair { animation: repair 14s infinite }
+    .verified { animation: verified 14s infinite }
+    .stale { animation: stale 14s infinite; opacity:0 }
+    .progress { animation: progress 14s linear infinite; transform-origin:30px 484px }
+    @keyframes preview { 0%,17%,100% { opacity:0 } 22%,96% { opacity:1 } }
+    @keyframes repair { 0%,44%,100% { opacity:0 } 49%,96% { opacity:1 } }
+    @keyframes verified { 0%,68%,100% { opacity:0 } 73%,96% { opacity:1 } }
+    @keyframes stale { 0%,66% { opacity:1 } 68%,98% { opacity:0 } 100% { opacity:1 } }
+    @keyframes progress { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+    @media (prefers-reduced-motion: reduce) { .preview,.repair,.verified,.stale,.progress { animation:none } }
+  </style>
+  <rect width="1000" height="510" rx="18" fill="url(#background)"/>
+  <g fill="#67d8f6">
+    <circle cx="40" cy="40" r="6"/><circle cx="65" cy="30" r="6"/><circle cx="65" cy="50" r="6"/>
+    <path d="M40 40L65 30M40 40L65 50" stroke="#67d8f6" stroke-width="2"/>
+  </g>
+  <text x="88" y="47" class="heading">dot-agents-mcp</text>
+  <text x="774" y="46" class="ok">● stdio connected</text>
+  <path d="M30 78H970" stroke="#345169"/>
+  <text x="34" y="118" class="muted">CLIENT REQUESTS</text>
+  <text x="34" y="160" class="cyan">01  agents_status</text>
+  <text x="75" y="192">6 targets · 3 rules · 1 skill</text>
+  <g class="preview">
+    <text x="34" y="238" class="cyan">02  agents_sync  <tspan class="muted">dryRun: true</tspan></text>
+    <text x="75" y="270" fill="#ffb5a0" style="fill:#ffb5a0">- Run tests.</text>
+    <text x="75" y="298" class="ok">+ Run tests before merging.</text>
+  </g>
+  <g class="repair">
+    <text x="34" y="344" class="cyan">03  agents_doctor  <tspan class="muted">fix: true</tspan></text>
+    <text x="75" y="376" class="ok">Approved · 1 file repaired</text>
+  </g>
+  <g class="verified">
+    <text x="34" y="422" class="cyan">04  agents_status</text>
+    <text x="75" y="454" class="ok">6 of 6 targets in sync</text>
+  </g>
+  <rect x="510" y="102" width="458" height="358" rx="12" fill="#0b1626" stroke="#28425a"/>
+  <text x="538" y="141" class="muted">WORKSPACE</text>
+  <text x="820" y="141" class="muted">HEALTH</text>
+  <path d="M536 162H943" stroke="#28425a"/>
+  <text x="538" y="199">Claude Code</text><text x="820" y="199" class="ok">● Synced</text>
+  <text x="538" y="243">OpenAI Codex</text><text x="820" y="243" class="ok">● Synced</text>
+  <text x="538" y="287">Cursor</text><text x="820" y="287" class="ok">● Synced</text>
+  <text x="538" y="331">Windsurf</text><text x="820" y="331" class="ok">● Synced</text>
+  <text x="538" y="375">Cline</text><text x="820" y="375" class="warn stale">● Drifted</text>
+  <text x="820" y="375" class="ok verified">● Synced</text>
+  <text x="538" y="419">GitHub Copilot</text><text x="820" y="419" class="ok">● Synced</text>
+  <rect x="30" y="484" width="940" height="3" rx="1" fill="#28425a"/>
+  <rect x="30" y="484" width="940" height="3" rx="1" fill="#67d8f6" class="progress"/>
+</svg>
