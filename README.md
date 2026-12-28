@@ -15,9 +15,9 @@ Browse [dot-agents-mcp on Glama](https://glama.ai/mcp/servers/hidsp/dot-agents-m
 
 ## Quick start
 
-Use Node.js 20 or newer. The npm examples require both `dot-agents-cli@1.0.0` and `dot-agents-mcp@0.1.0` to be published. For a checkout before publication, see [Development](#development).
+Use Node.js 20 or newer. The npm examples require both `dot-agents-cli@1.1.0` and `dot-agents-mcp@0.1.0` to be published. For a checkout before publication, see [Development](#development).
 
-1. Start in a trusted project containing `.agents/config.toml`. For a new workspace run `npx --yes dot-agents-cli@1.0.0 init --preset team`. Inspect the sources and generated files.
+1. Start in a trusted project containing `.agents/config.toml`. For a new workspace run `npx --yes dot-agents-cli@1.1.0 init --preset team`. Inspect the sources and generated files.
 2. Add one of the client entries below. Restart the client and confirm that it lists four tools.
 3. Try the built-in `audit-agent-setup` prompt, or ask “Check sync health, preview changes, and wait for approval before writing.”
 
