@@ -47,7 +47,7 @@ Merge these entries into the existing tables. Keep unrelated servers. Use the sa
   "mcpServers": {
     "dot-agents": {
       "command": "npx",
-      "args": ["--yes", "dot-agents-mcp@0.1.0", "--dir", "."]
+      "args": ["-y", "dot-agents-mcp", "--dir", "."]
     }
   }
 }
@@ -66,7 +66,7 @@ args = ["-y", "dot-agents-mcp", "--dir", "."]
 ```toml
 [mcp.servers.dot-agents]
 command = "npx"
-args = ["--yes", "dot-agents-mcp@0.1.0", "--dir", "."]
+args = ["-y", "dot-agents-mcp", "--dir", "."]
 ```
 
 ## Tools
