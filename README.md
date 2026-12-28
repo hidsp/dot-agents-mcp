@@ -4,6 +4,8 @@
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-257047)](https://nodejs.org/)
 [![Transport](https://img.shields.io/badge/MCP-stdio-0369a1)](https://modelcontextprotocol.io/)
 [![License](https://img.shields.io/badge/license-MIT-425466)](LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-hidsp-dot-agents-mcp-9844960d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-hidsp-dot-agents-mcp-9844960d)
+
 
 ![An MCP client inspects six targets, previews a change, repairs drift and verifies the result](assets/demo.svg)
 
