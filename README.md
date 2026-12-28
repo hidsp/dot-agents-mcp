@@ -15,7 +15,7 @@ Browse [dot-agents-mcp on Glama](https://glama.ai/mcp/servers/hidsp/dot-agents-m
 
 ## Quick start
 
-Use Node.js 20 or newer. The npm examples require both `dot-agents-cli@1.1.0` and `dot-agents-mcp@0.1.0` to be published. For a checkout before publication, see [Development](#development).
+Use Node.js 20 or newer. `dot-agents-cli@1.1.0` and `dot-agents-mcp@0.1.0` are published on npm. For source development, see [Development](#development).
 
 1. Start in a trusted project containing `.agents/config.toml`. For a new workspace run `npx --yes dot-agents-cli@1.1.0 init --preset team`. Inspect the sources and generated files.
 2. Add one of the client entries below. Restart the client and confirm that it lists four tools.
@@ -34,7 +34,7 @@ Merge these entries into the existing tables. Keep unrelated servers. Use the sa
   "mcpServers": {
     "dot-agents": {
       "command": "npx",
-      "args": ["--yes", "dot-agents-mcp@0.1.0", "--dir", "."]
+      "args": ["-y", "dot-agents-mcp", "--dir", "."]
     }
   }
 }
@@ -58,7 +58,7 @@ Merge these entries into the existing tables. Keep unrelated servers. Use the sa
 ```toml
 [mcp_servers.dot-agents]
 command = "npx"
-args = ["--yes", "dot-agents-mcp@0.1.0", "--dir", "."]
+args = ["-y", "dot-agents-mcp", "--dir", "."]
 ```
 
 **Keep the connection across syncs.** If the project generates these client files, declare the connection in `.agents/config.toml` too. Otherwise the next sync can overwrite a hand-added entry in a generated file. Check for an existing entry first.
