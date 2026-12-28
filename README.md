@@ -9,6 +9,10 @@
 
 Built on top of [dot-agents](https://github.com/hidsp/dot-agents) and its `dot-agents-cli` TypeScript SDK, this official MCP server lets clients inspect generated files, preview changes, repair drift, and register servers without manually editing multiple configs.
 
+## Glama Registry
+
+Browse [dot-agents-mcp on Glama](https://glama.ai/mcp/servers/hidsp/dot-agents-mcp) to explore its tools and quality score, or test it online with [MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## Quick start
 
 Use Node.js 20 or newer. The npm examples require both `dot-agents-cli@1.0.0` and `dot-agents-mcp@0.1.0` to be published. For a checkout before publication, see [Development](#development).
