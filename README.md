@@ -5,9 +5,9 @@
 [![Transport](https://img.shields.io/badge/MCP-stdio-0369a1)](https://modelcontextprotocol.io/)
 [![License](https://img.shields.io/badge/license-MIT-425466)](LICENSE)
 
-Give an MCP client access to the [dot-agents](https://github.com/hidsp/dot-agents) TypeScript SDK. Ask which generated files drifted, preview changes, repair them, or register a server without manually editing multiple configs.
-
 ![An MCP client inspects six targets, previews a change, repairs drift and verifies the result](assets/demo.svg)
+
+Built on top of [dot-agents](https://github.com/hidsp/dot-agents) and its `dot-agents-cli` TypeScript SDK, this official MCP server lets clients inspect generated files, preview changes, repair drift, and register servers without manually editing multiple configs.
 
 ## Quick start
 
