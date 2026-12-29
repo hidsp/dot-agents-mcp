@@ -1,7 +1,7 @@
 {
   "name": "dot-agents-mcp",
   "version": "0.2.2",
-  "description": "Official MCP server for dot-agents. Inspect, sync and repair rules, skills and MCP settings across 12 coding agents.",
+  "description": "A local MCP server for dot-agents. Inspect agent configs, preview diffs and apply repairs from your editor over stdio.",
   "license": "MIT",
   "repository": {
     "type": "git",

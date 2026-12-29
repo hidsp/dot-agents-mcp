@@ -1,24 +1,18 @@
 # dot-agents-mcp
 
-[![CLI on npm](https://img.shields.io/npm/v/dot-agents-cli?label=CLI)](https://www.npmjs.com/package/dot-agents-cli)
 [![MCP on npm](https://img.shields.io/npm/v/dot-agents-mcp?label=MCP)](https://www.npmjs.com/package/dot-agents-mcp)
 [![CI](https://img.shields.io/github/actions/workflow/status/hidsp/dot-agents-mcp/ci.yml?branch=main&label=CI)](https://github.com/hidsp/dot-agents-mcp/actions/workflows/ci.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-2864b0)](LICENSE)
-[![CLI in HOL Registry](https://img.shields.io/badge/HOL_Registry-CLI-1a7f64)](https://hol.org/registry/plugins)
-[![MCP on Glama](https://img.shields.io/badge/Glama-MCP-6750a4)](https://glama.ai/mcp/servers/@hidsp/dot-agents-mcp)
-[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-hidsp-dot-agents-mcp-9844960d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-hidsp-dot-agents-mcp-9844960d)
 
-![An MCP client inspects 12 targets, previews a change, repairs drift and verifies the result](assets/demo.svg)
+Ask your editor which agent files are out of date and see the proposed diff before it writes anything. This local [dot-agents](https://github.com/hidsp/dot-agents) server exposes four tools over MCP stdio.
 
-**dot-agents-mcp** brings the [dot-agents CLI 1.4.2](https://github.com/hidsp/dot-agents/releases/tag/v1.4.2) to MCP clients over stdio. Check sync health, preview changes, repair drift and register servers across [12 coding agents](#dot-agents-ecosystem).
+![An agents_sync dry run previews a change from npm test to pnpm test in CLAUDE.md.](assets/demo.gif)
 
-## Glama Registry
-
-Browse [dot-agents-mcp on Glama](https://glama.ai/mcp/servers/@hidsp/dot-agents-mcp) to explore its tools and quality score, or test it online with [MCP Inspector](https://glama.ai/mcp/inspector).
+For audits, start the server with `--read-only`. In a trusted workspace, the [same tools](#tools) can apply changes, repair drift and register MCP servers.
 
 ## Quick start
 
-Use Node.js 20 or newer. In a trusted project, install the [CLI](https://github.com/hidsp/dot-agents/releases/tag/v1.4.2) and [MCP server](https://github.com/hidsp/dot-agents-mcp/releases/tag/v0.2.2) together. Version 0.2.2 stages server registration and target updates together. Use only trusted workspaces.
+Use Node.js 20 or newer. In a trusted project, install the [CLI](https://github.com/hidsp/dot-agents/releases/tag/v1.4.2) and [MCP server](https://github.com/hidsp/dot-agents-mcp/releases/tag/v0.2.2) together. Version 0.2.2 stages server registration and target updates together.
 
 ```sh
 npm install --save-dev \
@@ -185,6 +179,12 @@ await server.connect(new StdioServerTransport());
 ```
 
 ## dot-agents Ecosystem
+
+[![CLI on npm](https://img.shields.io/npm/v/dot-agents-cli?label=CLI)](https://www.npmjs.com/package/dot-agents-cli)
+[![CLI in HOL Registry](https://img.shields.io/badge/HOL_Registry-CLI-1a7f64)](https://hol.org/registry/plugins)
+[![MCP on Glama](https://img.shields.io/badge/Glama-MCP-6750a4)](https://glama.ai/mcp/servers/@hidsp/dot-agents-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-hidsp-dot-agents-mcp-9844960d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-hidsp-dot-agents-mcp-9844960d)
+[MCP Inspector](https://glama.ai/mcp/inspector)
 
 | Project | Role |
 | --- | --- |
