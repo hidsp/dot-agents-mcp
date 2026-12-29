@@ -6,6 +6,7 @@
 [![License MIT](https://img.shields.io/badge/license-MIT-2864b0)](LICENSE)
 [![CLI in HOL Registry](https://img.shields.io/badge/HOL_Registry-CLI-1a7f64)](https://hol.org/registry/plugins)
 [![MCP on Glama](https://img.shields.io/badge/Glama-MCP-6750a4)](https://glama.ai/mcp/servers/@hidsp/dot-agents-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-hidsp-dot-agents-mcp-9844960d/badge.svg)](https://www.tensorblock.co/mcp/servers/github-hidsp-dot-agents-mcp-9844960d)
 
 ![An MCP client inspects 12 targets, previews a change, repairs drift and verifies the result](assets/demo.svg)
 
