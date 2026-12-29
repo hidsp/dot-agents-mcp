@@ -6,13 +6,29 @@
 
 Ask your editor which agent files are out of date and see the proposed diff before it writes anything. This local [dot-agents](https://github.com/hidsp/dot-agents) server exposes four tools over MCP stdio.
 
-![An agents_sync dry run previews a change from npm test to pnpm test in CLAUDE.md.](assets/demo.gif)
+![Install the CLI and MCP server, register the local server with Cursor and discover four tools.](assets/terminal.gif)
+
+<details>
+<summary>Connect Cursor and test the server · Copy commands</summary>
+
+Use Node.js 20 or newer in a fresh, trusted project. This example installs both packages globally.
+
+```sh
+npm i -g dot-agents-cli dot-agents-mcp
+dot-agents init --preset minimal --target cursor
+dot-agents mcp add local --command dot-agents-mcp
+dot-agents mcp test local
+```
+
+The test starts the server over stdio. Look for `1 of 1 passed` and four tools. Restart Cursor to load the generated `.cursor/mcp.json`.
+
+</details>
 
 For audits, start the server with `--read-only`. In a trusted workspace, the [same tools](#tools) can apply changes, repair drift and register MCP servers.
 
 ## Quick start
 
-Use Node.js 20 or newer. In a trusted project, install the [CLI](https://github.com/hidsp/dot-agents/releases/tag/v1.4.2) and [MCP server](https://github.com/hidsp/dot-agents-mcp/releases/tag/v0.2.2) together. Version 0.2.2 stages server registration and target updates together.
+For a project-local installation with Node.js 20 or newer, install the [CLI](https://github.com/hidsp/dot-agents/releases/tag/v1.4.2) and [MCP server](https://github.com/hidsp/dot-agents-mcp/releases/tag/v0.2.2) together. Version 0.2.2 stages server registration and target updates together.
 
 ```sh
 npm install --save-dev \
