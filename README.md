@@ -9,7 +9,7 @@
 
 ![An MCP client inspects 12 targets, previews a change, repairs drift and verifies the result](assets/demo.svg)
 
-**dot-agents-mcp 0.2.0** brings the [dot-agents CLI 1.3.0](https://github.com/hidsp/dot-agents/releases/tag/v1.3.0) to MCP clients over stdio. Check sync health, preview changes, repair drift and register servers across [12 coding agents](#dot-agents-ecosystem).
+**dot-agents-mcp** brings the [dot-agents CLI 1.4.0](https://github.com/hidsp/dot-agents/releases/tag/v1.4.0) to MCP clients over stdio. Check sync health, preview changes, repair drift and register servers across [12 coding agents](#dot-agents-ecosystem).
 
 ## Glama Registry
 
@@ -17,11 +17,11 @@ Browse [dot-agents-mcp on Glama](https://glama.ai/mcp/servers/@hidsp/dot-agents-
 
 ## Quick start
 
-Use Node.js 20 or newer. In a trusted project, install the [CLI](https://github.com/hidsp/dot-agents/releases/tag/v1.3.0) and [MCP server](https://github.com/hidsp/dot-agents-mcp/releases/tag/v0.2.0) together. The release archives work while npm publication is pending.
+Use Node.js 20 or newer. In a trusted project, install the [CLI](https://github.com/hidsp/dot-agents/releases/tag/v1.4.0) and [MCP server](https://github.com/hidsp/dot-agents-mcp/releases/tag/v0.2.0) together. The release archives work while npm publication is pending. The 0.2.0 server was originally built against 1.3.0; the current main branch targets 1.4.0 and adds a Cursor skill path check. Use only trusted workspaces.
 
 ```sh
 npm install --save-dev \
-  https://github.com/hidsp/dot-agents/releases/download/v1.3.0/dot-agents-cli-1.3.0.tgz \
+  https://github.com/hidsp/dot-agents/releases/download/v1.4.0/dot-agents-cli-1.4.0.tgz \
   https://github.com/hidsp/dot-agents-mcp/releases/download/v0.2.0/dot-agents-mcp-0.2.0.tgz
 npx dot-agents-mcp --version
 ```
@@ -113,7 +113,7 @@ Call `agents_sync` with `{"dryRun":true}` before applying a change. Markdown dif
 
 Use `agents_doctor` with `{"fix":true}` to re-sync, restore missing source directories, remove unchanged manifest-owned outputs for removed targets, and run diagnostics again. It cannot supply credentials or install missing executables. Edit rules in `.agents/rules/` with your editor, then sync. This server does not expose a general file writer.
 
-`agents_status`, `agents_sync` and `agents_doctor` also accept a `profile` name. All 12 agents receive rules when selected. Claude Code, Google Antigravity and Roo Code receive skills. These three plus OpenAI Codex CLI, Cursor and Continue receive MCP settings. YAML previews are masked.
+`agents_status`, `agents_sync` and `agents_doctor` also accept a `profile` name. All 12 agents receive rules when selected. Claude Code, Cursor, Google Antigravity and Roo Code receive skills. These four plus OpenAI Codex CLI and Continue receive MCP settings. YAML previews are masked.
 
 ### Register a local server
 
@@ -171,7 +171,7 @@ node dist/cli.js --dir . --read-only
 
 The install script uses `npm ci`. The lockfile pins the CLI release archive and checks its integrity. Use `npm ci` directly on systems without Bash.
 
-`npm test` builds the CLI before running Vitest. Tests use the official SDK client over linked in-memory transports and a spawned stdio process, with isolated project and home directories. CI checks Node 20 and 22. The tag workflow checks the version, tests the package and attaches a tarball to a draft GitHub release. npm publication is separate.
+`npm test` builds the CLI before running Vitest. Tests use the official SDK client over linked in-memory transports and a spawned stdio process, with isolated project and home directories. CI checks Node 20, 22 and 24 on Linux, Windows and macOS. The tag workflow checks the version, tests the package and attaches a tarball to a draft GitHub release. npm publication is separate.
 
 ### Embed in a TypeScript host
 
@@ -192,7 +192,7 @@ await server.connect(new StdioServerTransport());
 | [dot-agents-starter-fullstack](https://github.com/hidsp/dot-agents-starter-fullstack) | Next.js and TypeScript starter with project rules and CI checks |
 | [dot-agents-pack-security](https://github.com/hidsp/dot-agents-pack-security) | Installable security rules, audit skill and disabled scanner template |
 
-**CLI 1.3.0** supports 12 agents. The companion server is **dot-agents-mcp 0.2.0**.
+**CLI 1.4.0** supports 12 agents. The companion server is **dot-agents-mcp 0.2.0**.
 
 | Agent | Target | Rule file |
 | --- | --- | --- |

@@ -3,8 +3,8 @@ import { homedir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import {
   AGENTS_DIR, AIDER_CONFIG, BACKUP_DIR, CLAUDE_MARKDOWN, CLAUDE_MCP, CODEX_CONFIG, CODEX_MARKDOWN,
-  CONFIG_FILE, CURSOR_MCP, CURSOR_RULE, EXTRA_MCP, MANIFEST_FILE, PROFILES_DIR, SKILL_DIRS, RULE_PATHS, RULES_DIR, SKILLS_DIR,
-  isErrnoException, isPathInside, loadConfig, loadSkills,
+  CONFIG_FILE, CURSOR_MCP, CURSOR_RULE, EXTRA_MCP, MANIFEST_FILE, PROFILES_DIR, RULE_PATHS, RULES_DIR, SKILLS_DIR,
+  isErrnoException, isPathInside, loadConfig, loadSkills, skillOutputPath,
   type DotAgentsConfig, type ProjectContext,
 } from "dot-agents-cli";
 
@@ -92,11 +92,11 @@ export async function checkManagedPaths({ root, homeDir, config, profile }: Work
   }
   for (const path of paths) await checkPath(root, path);
   const destinations = config.project.targets.filter(target =>
-    target === "claude" || target === "roo" || target === "antigravity");
+    target === "claude" || target === "roo" || target === "antigravity" || target === "cursor");
   if (destinations.length === 0) return;
   for (const skill of await loadSkills(root, config)) {
     for (const target of destinations) {
-      await checkPath(root, join(SKILL_DIRS[target], skill.name + ".md"));
+      await checkPath(root, skillOutputPath(target, skill.name));
     }
   }
 }

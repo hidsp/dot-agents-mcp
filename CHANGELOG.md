@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.1] - 2026-12-29
+
+- Test against the CLI 1.4.0 SDK and include Cursor skill output paths in managed-path checks.
+- Expand CI to Linux, macOS and Windows on Node 20, 22 and 24; clarify release compatibility.
+
 ## [0.2.0] - 2026-12-29
 
 - Support all 12 dot-agents CLI 1.3.0 targets in the `agents_status` and `agents_sync` schemas. Use `target` for one agent or `targets` for a list. Omitting both keeps the existing behavior.

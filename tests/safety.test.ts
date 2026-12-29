@@ -131,3 +131,12 @@ it.each([".agent", ".roo", ".continue", ".aider.conf.yml"])("refuses linked %s p
   expect((await call("agents_sync")).isError).toBe(true);
   await expect(read("CLAUDE.md")).rejects.toMatchObject({ code: "ENOENT" });
 });
+
+it("rejects linked Cursor skill output paths before preview or sync", async () => {
+  const { dir, call, home, put, read } = await fixture(allTargets + '\n[skills]\nenabled = true\n');
+  await put(".cursor/rules/unrelated.md", "Keep this.");
+  await symlink(home, join(dir, ".cursor/rules/skill-check.mdc"), "junction");
+  expect((await call("agents_sync", { dryRun: true })).isError).toBe(true);
+  expect((await call("agents_sync")).isError).toBe(true);
+  expect(await read(".cursor/rules/unrelated.md")).toBe("Keep this.");
+});
