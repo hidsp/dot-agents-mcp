@@ -1,7 +1,7 @@
 {
   "name": "dot-agents-mcp",
   "version": "0.1.0",
-  "description": "Official MCP server for dot-agents — inspect, sync, validate, and manage AI coding agent configs across Claude Code, Codex, Cursor, Windsurf, and Cline",
+  "description": "Official MCP server for dot-agents. Inspect, sync and repair rules, skills and MCP settings across 12 coding agents.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,7 +20,13 @@
     "codex",
     "windsurf",
     "cline",
-    "github-copilot"
+    "github-copilot",
+    "antigravity",
+    "roo-code",
+    "aider",
+    "continue",
+    "zed",
+    "amazon-q"
   ],
   "type": "module",
   "engines": {
@@ -53,7 +59,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "dot-agents-cli": "^1.1.0",
+    "dot-agents-cli": "^1.3.0",
     "smol-toml": "^1.9.1",
     "zod": "^4.6.7"
   },

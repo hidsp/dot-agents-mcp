@@ -6,9 +6,10 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { expect, onTestFinished } from "vitest";
+import { TARGETS } from "dot-agents-cli";
 import { createServer } from "../src/server.js";
 
-export const allTargets = '[project]\ntargets = ["claude", "codex", "cursor", "windsurf", "cline", "copilot"]\n';
+export const allTargets = "[project]\ntargets = " + JSON.stringify(TARGETS) + "\n";
 export const configPath = ".agents/config.toml";
 
 export async function fixture(config = allTargets, mode: "memory" | "stdio" | "read-only" = "memory") {

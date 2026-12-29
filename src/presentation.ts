@@ -1,7 +1,7 @@
 import { parse as parseToml } from "smol-toml";
 import {
   generateUnifiedDiff, serializeConfig, type AppliedFile, type DoctorReport,
-  type DotAgentsConfig, type SyncResult,
+  type DotAgentsConfig, type McpServerConfig, type SyncResult,
 } from "dot-agents-cli";
 
 const hidden = "[redacted]";
@@ -15,10 +15,14 @@ function placeholders(fields: Record<string, string>): Record<string, string> {
 // Never serialize the SDK's raw plan, which includes previous files and the entire home config.
 export function resourceToml(config: DotAgentsConfig): string {
   const view = structuredClone(config);
-  for (const server of Object.values(view.mcp.servers)) {
-    server.env = placeholders(server.env);
-    server.headers = placeholders(server.headers);
-    server.args = server.args.map(() => hidden);
+  const servers: Partial<McpServerConfig>[] = [
+    ...Object.values(view.mcp.servers),
+    ...Object.values(view.profiles ?? {}).flatMap(profile => Object.values(profile.mcp?.servers ?? {})),
+  ];
+  for (const server of servers) {
+    if (server.env) server.env = placeholders(server.env);
+    if (server.headers) server.headers = placeholders(server.headers);
+    if (server.args) server.args = server.args.map(() => hidden);
     if (server.url) server.url = "https://redacted.invalid/";
     if (server.command) server.command = hidden;
     if (server.cwd) server.cwd = hidden;
@@ -48,7 +52,7 @@ function serverOutline(content: string, toml: boolean): string {
 }
 
 function preview({ file, previousContent }: AppliedFile) {
-  const masked = file.kind === "json" || file.kind === "toml";
+  const masked = file.kind === "json" || file.kind === "toml" || file.kind === "yaml";
   const render = (text: string) => masked ? serverOutline(text, file.kind === "toml") : text;
   const before = render(previousContent ?? "");
   const after = render(file.content);

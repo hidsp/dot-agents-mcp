@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - CLI 1.3.0 compatibility
+
+- Test the 0.1.0 server source with the 12-agent SDK over both transports.
+- Accept a profile name for status, sync and doctor. Mask profile credentials and YAML previews.
+- Check new managed paths for links and support a standalone `--version` flag.
+- Preserve the original npm package and GitHub tag.
+
 ## [0.1.0] - 2026-12-26
 
 Initial release of the ESM stdio server for Node.js 20 and later.

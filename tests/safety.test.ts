@@ -100,3 +100,34 @@ it("only removes unmodified orphan outputs on repair", async () => {
   expect(await read("AGENTS.md")).toBe("Edited");
   await expect(read(".windsurfrules")).rejects.toMatchObject({ code: "ENOENT" });
 });
+
+it("scopes reports and repairs to a profile without revealing profile or YAML credentials", async () => {
+  const { ok, read, put, client, call } = await fixture([
+    '[project]', 'targets = ["zed"]', '[profiles.ci]', 'targets = ["continue"]',
+    '[profiles.ci.mcp.servers.test]', 'command = "node"', 'args = ["private-arg"]',
+    'env = { TOKEN = "private-token" }',
+  ].join("\n"));
+  const file = ".continue/mcpServers/dot-agents.yaml";
+  await put(".agents/profiles/ci/policy.md", "Run checks.");
+  await put(file, "previous: private-value");
+  const resource = await client.readResource({ uri: "agents://config" });
+  expect(JSON.stringify(resource)).not.toContain("private-");
+  const profile = "ci";
+  const preview = await ok("agents_sync", { profile, dryRun: true });
+  expect(JSON.stringify(preview)).not.toContain("private-");
+  expect(preview?.files).toContainEqual(expect.objectContaining({ path: file, redacted: true }));
+  expect(await ok("agents_status", { profile })).toMatchObject({
+    rules: 2, enabledServers: 1, targets: [{ target: "continue", synced: false }],
+  });
+  expect(await ok("agents_doctor", { profile, fix: true })).toMatchObject({ healthy: true });
+  expect(await read(".continue/rules/dot-agents.md")).toContain("Run checks.");
+  await expect(read(".rules")).rejects.toMatchObject({ code: "ENOENT" });
+  expect((await call("agents_sync", { profile: "unknown" })).isError).toBe(true);
+});
+
+it.each([".agent", ".roo", ".continue", ".aider.conf.yml"])("refuses linked %s paths", async path => {
+  const { dir, call, home, read } = await fixture();
+  await symlink(home, join(dir, path), "junction");
+  expect((await call("agents_sync")).isError).toBe(true);
+  await expect(read("CLAUDE.md")).rejects.toMatchObject({ code: "ENOENT" });
+});

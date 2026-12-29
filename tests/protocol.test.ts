@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseConfig } from "dot-agents-cli";
+import { parseConfig, RULE_PATHS, TARGETS } from "dot-agents-cli";
 import { allTargets, fixture } from "./client.js";
 
 describe.each(["memory", "stdio"] as const)("%s MCP transport", mode => {
@@ -15,25 +15,24 @@ describe.each(["memory", "stdio"] as const)("%s MCP transport", mode => {
     expect(errors).toEqual([]);
   });
 
-  it("previews, syncs and repairs six targets, registers both transports, reads config and audits", async () => {
+  it("previews, syncs and repairs 12 targets, registers both transports, reads config and audits", async () => {
     const { client, ok, put, read, home, errors } = await fixture(allTargets, mode);
     expect(await ok("agents_status")).toMatchObject({ synced: false, rules: 1, skills: 1, servers: 0 });
     const preview = await ok("agents_sync", { dryRun: true });
-    expect(preview).toMatchObject({ dryRun: true, changed: 9, backups: 0 });
+    expect(preview).toMatchObject({ dryRun: true, changed: 21, backups: 0 });
     expect(JSON.stringify(preview)).toContain("--- a/CLAUDE.md");
     expect(JSON.stringify(preview)).toContain("+++ b/CLAUDE.md");
     expect(JSON.stringify(preview)).toContain("+Run tests before merging.");
     for (const file of ["CLAUDE.md", ".agents/.manifest.json", ".mcp.json"]) {
       await expect(read(file)).rejects.toMatchObject({ code: "ENOENT" });
     }
-    expect(await ok("agents_sync")).toMatchObject({ dryRun: false, changed: 9 });
-    for (const file of ["CLAUDE.md", "AGENTS.md", ".cursor/rules/dot-agents.mdc", ".windsurfrules",
-      ".clinerules", ".github/copilot-instructions.md"]) {
+    expect(await ok("agents_sync")).toMatchObject({ dryRun: false, changed: 21 });
+    for (const file of ["CLAUDE.md", "AGENTS.md", ".cursor/rules/dot-agents.mdc", ...Object.values(RULE_PATHS)]) {
       expect(await read(file)).toContain("Run tests before merging.");
     }
     expect(await ok("agents_sync")).toMatchObject({ changed: 0, files: [] });
     expect(await ok("agents_status")).toMatchObject({
-      synced: true, targets: ["claude", "codex", "cursor", "windsurf", "cline", "copilot"].map(target => ({ target, synced: true })),
+      synced: true, targets: TARGETS.map(target => ({ target, synced: true })),
     });
     await put(".clinerules", "Manual edit");
     expect(await ok("agents_doctor")).toMatchObject({ healthy: false, issues: [{ category: "drift", path: ".clinerules" }] });
@@ -44,7 +43,7 @@ describe.each(["memory", "stdio"] as const)("%s MCP transport", mode => {
     expect(await ok("agents_add_mcp", { name: "local", command: "node", args: ["tool.js"] }))
       .toMatchObject({ name: "local", transport: "stdio", replaced: false });
     expect(await ok("agents_add_mcp", { name: "docs", transport: "http", url: "https://example.org/mcp" }))
-      .toMatchObject({ transport: "http", sync: { changed: 3 } });
+      .toMatchObject({ transport: "http", sync: { changed: 6 } });
     expect(JSON.parse(await read(".mcp.json"))).toMatchObject({
       mcpServers: { local: { command: "node" }, docs: { type: "http", url: "https://example.org/mcp" } },
     });

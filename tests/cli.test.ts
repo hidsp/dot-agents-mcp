@@ -27,3 +27,10 @@ it("emits exactly one JSON-RPC response line per initialize request", () => {
     jsonrpc: "2.0", id: 1, result: { serverInfo: { name: "dot-agents-mcp" } },
   });
 }, 15000);
+
+it("prints the server version without starting stdio", () => {
+  const result = spawnSync(process.execPath, ["dist/cli.js", "--version"], { encoding: "utf8" });
+  expect(result.status).toBe(0);
+  expect(result.stdout.trim()).toBe("0.1.0");
+  expect(result.stderr).toBe("");
+});

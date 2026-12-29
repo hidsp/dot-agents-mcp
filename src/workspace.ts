@@ -2,8 +2,8 @@ import { lstat, realpath } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import {
-  AGENTS_DIR, BACKUP_DIR, CLAUDE_MARKDOWN, CLAUDE_MCP, CODEX_CONFIG, CODEX_MARKDOWN,
-  CONFIG_FILE, CURSOR_MCP, CURSOR_RULE, MANIFEST_FILE, RULE_PATHS, RULES_DIR, SKILLS_DIR,
+  AGENTS_DIR, AIDER_CONFIG, BACKUP_DIR, CLAUDE_MARKDOWN, CLAUDE_MCP, CODEX_CONFIG, CODEX_MARKDOWN,
+  CONFIG_FILE, CURSOR_MCP, CURSOR_RULE, EXTRA_MCP, MANIFEST_FILE, PROFILES_DIR, SKILL_DIRS, RULE_PATHS, RULES_DIR, SKILLS_DIR,
   isErrnoException, isPathInside, loadConfig, loadSkills,
   type DotAgentsConfig, type ProjectContext,
 } from "dot-agents-cli";
@@ -63,8 +63,9 @@ async function openWorkspace(options: ServerOptions, dir: string): Promise<Works
   return { root, homeDir, config: loaded.config, original: loaded.text };
 }
 
-export async function checkManagedPaths({ root, homeDir, config }: Workspace): Promise<void> {
+export async function checkManagedPaths({ root, homeDir, config, profile }: Workspace): Promise<void> {
   const paths = [BACKUP_DIR, MANIFEST_FILE, RULES_DIR, SKILLS_DIR].map(name => join(AGENTS_DIR, name));
+  if (profile) paths.push(join(AGENTS_DIR, PROFILES_DIR, profile));
   const rules = join(root, AGENTS_DIR, RULES_DIR);
   for (const rule of config.rules.files) {
     const file = resolve(rules, rule.replaceAll("\\", "/"));
@@ -85,12 +86,17 @@ export async function checkManagedPaths({ root, homeDir, config }: Workspace): P
         break;
       default:
         paths.push(RULE_PATHS[target]);
+        if (target === "aider") paths.push(AIDER_CONFIG);
+        if (target === "antigravity" || target === "roo" || target === "continue") paths.push(EXTRA_MCP[target]);
     }
   }
   for (const path of paths) await checkPath(root, path);
-  if (config.project.targets.includes("claude")) {
-    for (const skill of await loadSkills(root, config)) {
-      await checkPath(root, join(".claude", "commands", skill.name + ".md"));
+  const destinations = config.project.targets.filter(target =>
+    target === "claude" || target === "roo" || target === "antigravity");
+  if (destinations.length === 0) return;
+  for (const skill of await loadSkills(root, config)) {
+    for (const target of destinations) {
+      await checkPath(root, join(SKILL_DIRS[target], skill.name + ".md"));
     }
   }
 }

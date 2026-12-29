@@ -60,7 +60,7 @@ export async function registerMcp(workspace: Workspace, input: Registration) {
       env: Object.entries(server.env).map(([key, value]) => key + "=" + value),
     });
   } else {
-    // The upstream addMcpServer helper only builds stdio entries in 1.0.
+    // The upstream addMcpServer helper only builds stdio entries.
     const next = validateConfig({
       ...config, mcp: { servers: { ...config.mcp.servers, [name]: server } },
     });
