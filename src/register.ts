@@ -1,7 +1,6 @@
 import {
-  ENV_NAME_PATTERN, MCP_NAME_PATTERN, McpServerSchema, addMcpServer,
-  applySyncPlan, atomicWriteFile, getConfigPath, planSync, saveConfig, validateConfig,
-  type SyncPlan,
+  ENV_NAME_PATTERN, MCP_NAME_PATTERN, McpServerSchema,
+  applySyncPlan, planFromConfig, validateConfig,
 } from "dot-agents-cli";
 import { z } from "zod";
 import { syncSummary } from "./presentation.js";
@@ -46,39 +45,17 @@ function validateRequest(input: Registration) {
 }
 
 export async function registerMcp(workspace: Workspace, input: Registration) {
-  const { config, root, original } = workspace;
+  const { config, original } = workspace;
   const { name, force } = input;
   const server = validateRequest(input);
   const replaced = Object.hasOwn(config.mcp.servers, name);
   if (replaced && !force) throw new RequestError("Name already registered. Use force only for an intentional replacement.");
 
-  // Check existing rules, manifest, and shared settings before committing a change.
-  await planSync(workspace);
-  if (server.transport === "stdio" && server.command) {
-    await addMcpServer({
-      root, name, command: server.command, args: server.args, force,
-      env: Object.entries(server.env).map(([key, value]) => key + "=" + value),
-    });
-  } else {
-    // The upstream addMcpServer helper only builds stdio entries.
-    const next = validateConfig({
-      ...config, mcp: { servers: { ...config.mcp.servers, [name]: server } },
-    });
-    await saveConfig(root, next);
-  }
-
-  let plan: SyncPlan;
-  try {
-    plan = await planSync(workspace);
-  } catch {
-    // No target has been written yet. Preserve comments and formatting on rollback.
-    await atomicWriteFile(getConfigPath(root), original);
-    throw new RequestError("Unable to plan sync. The original config was restored.");
-  }
-  try {
-    const result = await applySyncPlan(plan);
-    return { name, transport: server.transport, replaced, sync: syncSummary(result) };
-  } catch {
-    throw new RequestError("Registration saved but sync failed. Check permissions and run agents_doctor before retrying sync.");
-  }
+  // Plan the entire change before writing the config or any output.
+  const next = validateConfig({
+    ...config, mcp: { servers: { ...config.mcp.servers, [name]: server } },
+  });
+  const plan = await planFromConfig(workspace, next);
+  const result = await applySyncPlan(plan, false, original);
+  return { name, transport: server.transport, replaced, sync: syncSummary(result) };
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.2] - 2026-12-29
+
+- Use CLI ^1.4.2 for backup protection, stale skill cleanup and stable Continue output. Stage MCP registration with target writes and preserve the original configuration on failure.
+
 ## [0.2.1] - 2026-12-29
 
 - Test against the CLI 1.4.0 SDK and include Cursor skill output paths in managed-path checks.
