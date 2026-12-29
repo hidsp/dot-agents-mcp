@@ -1,14 +1,17 @@
+import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { ErrorCode, McpError, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { ProfileNameSchema, resolveProfile, runDoctor, runStatus, runSync } from "dot-agents-cli";
+import { ProfileNameSchema, resolveProfile, runDoctor } from "dot-agents-cli";
 import { z } from "zod";
-import { doctorSummary, resourceToml, syncSummary } from "./presentation.js";
+import { doctorSummary, resourceToml } from "./presentation.js";
 import { registerMcp, registration } from "./register.js";
+import { inspectTargets, syncTargets, targetInputs } from "./targets.js";
 import { checkManagedPaths, RequestError, workspaceQueue, type ServerOptions, type Workspace } from "./workspace.js";
 
 export type { ServerOptions } from "./workspace.js";
 
-export const SERVER_VERSION = "0.1.0";
+const metadata: unknown = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+export const SERVER_VERSION = z.object({ version: z.string() }).parse(metadata).version;
 const profile = ProfileNameSchema.optional().describe("Select a configured environment for this operation.");
 const dir = z.string().min(1).default(".").describe("Workspace inside the launch directory. Defaults to its root.");
 const configUri = "agents://config";
@@ -42,17 +45,8 @@ export function createServer(options: ServerOptions = {}): McpServer {
   server.registerTool("agents_status", {
     description: "Inspect active targets, sync health, rules, skills and MCP servers without writing files.",
     annotations: { readOnlyHint: true, openWorldHint: false },
-    inputSchema: z.strictObject({ dir, profile }),
-  }, input => tool(input.dir, false, input.profile, async ws => {
-    const status = await runStatus(ws);
-    return {
-      ...status,
-      synced: status.targets.every(target => target.synced),
-      mcpServers: Object.entries(ws.config.mcp.servers).map(([name, entry]) => ({
-        name, transport: entry.transport, enabled: ws.config.mcp.enabled !== false && entry.enabled,
-      })),
-    };
-  }));
+    inputSchema: z.strictObject({ dir, profile, ...targetInputs }),
+  }, input => tool(input.dir, false, input.profile, ws => inspectTargets(ws, input)));
 
   server.registerTool("agents_doctor", {
     description: "Check drift, PATH and missing environment names. With fix, sync outputs and remove unchanged orphans.",
@@ -63,11 +57,10 @@ export function createServer(options: ServerOptions = {}): McpServer {
   }))));
 
   server.registerTool("agents_sync", {
-    description: "Compile all configured targets. Set dryRun to preview unified diffs without writes. MCP settings are masked.",
+    description: "Sync selected agents or all configured agents. Set dryRun to preview unified diffs without writes. MCP settings are masked.",
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
-    inputSchema: z.strictObject({ dir, profile, dryRun: z.boolean().default(false) }),
-  }, input => tool(input.dir, !input.dryRun, input.profile, async ws =>
-    syncSummary(await runSync(ws, { dryRun: input.dryRun }))));
+    inputSchema: z.strictObject({ dir, profile, ...targetInputs, dryRun: z.boolean().default(false) }),
+  }, input => tool(input.dir, !input.dryRun, input.profile, ws => syncTargets(ws, input)));
 
   server.registerTool("agents_add_mcp", {
     description: "Register a trusted stdio command or HTTP endpoint and sync. Use placeholders for credentials. Does not launch servers.",

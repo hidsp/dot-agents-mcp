@@ -32,3 +32,24 @@ jobs:
           name: dot-agents-mcp-${{ github.ref_name }}
           path: dot-agents-mcp-*.tgz
           if-no-files-found: error
+
+  draft:
+    if: github.event_name == 'push'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Attach the tested package to a new draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive="dot-agents-mcp-${GITHUB_REF_NAME#v}.tgz"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "dot-agents-mcp-$GITHUB_REF_NAME"
+          test -s "$archive"
+          sha256sum "$archive"
+          gh release create "$GITHUB_REF_NAME" "$archive" --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes

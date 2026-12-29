@@ -9,7 +9,7 @@
 
 ![An MCP client inspects 12 targets, previews a change, repairs drift and verifies the result](assets/demo.svg)
 
-Built on top of [dot-agents](https://github.com/hidsp/dot-agents) and its `dot-agents-cli` TypeScript SDK, this official MCP server lets clients inspect generated files, preview changes, repair drift, and register servers without manually editing multiple configs.
+**dot-agents-mcp 0.2.0** brings the [dot-agents CLI 1.3.0](https://github.com/hidsp/dot-agents/releases/tag/v1.3.0) to MCP clients over stdio. Check sync health, preview changes, repair drift and register servers across [12 coding agents](#dot-agents-ecosystem).
 
 ## Glama Registry
 
@@ -17,21 +17,22 @@ Browse [dot-agents-mcp on Glama](https://glama.ai/mcp/servers/@hidsp/dot-agents-
 
 ## Quick start
 
-Use Node.js 20 or newer. This checkout pairs `dot-agents-mcp@0.1.0` with `dot-agents-cli@1.3.0`. Use the source build for the updated adapters, profile support and redaction. The previously published npm server predates these changes. For source development, see [Development](#development).
-
-1. Start in a trusted project containing `.agents/config.toml`. For a new workspace run `dot-agents init --preset team` with the [1.3.0 CLI](https://github.com/hidsp/dot-agents#quickstart). Inspect the sources and generated files.
-2. Install both [release archives](https://github.com/hidsp/dot-agents/releases/tag/v1.3.0) in the project using the command below. Add the matching client entry. Restart the client and confirm that it lists four tools.
-3. Try the built-in `audit-agent-setup` prompt, or ask "Check sync health, preview changes, and wait for approval before writing."
-
-The process uses its working directory as the workspace root. Set `--dir` to the project path if your client starts elsewhere. For an audit-only connection append `"--read-only"` to the arguments. There is no network listener. Standard output is reserved for MCP JSON-RPC.
-
-## Connect a client
+Use Node.js 20 or newer. In a trusted project, install the [CLI](https://github.com/hidsp/dot-agents/releases/tag/v1.3.0) and [MCP server](https://github.com/hidsp/dot-agents-mcp/releases/tag/v0.2.0) together. The release archives work while npm publication is pending.
 
 ```sh
 npm install --save-dev \
   https://github.com/hidsp/dot-agents/releases/download/v1.3.0/dot-agents-cli-1.3.0.tgz \
-  https://github.com/hidsp/dot-agents/releases/download/v1.3.0/dot-agents-mcp-0.1.0-sdk-1.3.0.tgz
+  https://github.com/hidsp/dot-agents-mcp/releases/download/v0.2.0/dot-agents-mcp-0.2.0.tgz
+npx dot-agents-mcp --version
 ```
+
+1. If the project has no `.agents/config.toml`, run `npx dot-agents init --preset team`. Review the imported sources and generated files.
+2. Add the matching client entry below. Restart the client and confirm it lists four tools.
+3. Try the built-in `audit-agent-setup` prompt, or ask "Check sync health, preview changes, and wait for approval before writing."
+
+The process uses its working directory as the workspace root. Set `--dir` to the project path if your client starts elsewhere. For an audit-only connection append `"--read-only"` to the arguments. There is no network listener. Standard output is reserved for MCP JSON-RPC during a session.
+
+## Connect a client
 
 Launch from the project root. Merge entries into the existing tables. Keep unrelated servers. Use the same JSON structure for other clients that accept `mcpServers`, including Windsurf and Cline.
 
@@ -83,10 +84,28 @@ Every tool accepts an optional `dir`. It defaults to `"."` and may select a proj
 
 | Tool | Additional input | Result |
 | --- | --- | --- |
-| `agents_status` | Optional `profile` | Per-target sync health, rule and skill counts, MCP server names, transports and enabled counts |
+| `agents_status` | Optional `profile` and `target` or `targets` | Per-target sync health, rule and skill counts, MCP server names, transports and enabled counts |
 | `agents_doctor` | Optional `profile`, `fix` defaults to `false` | Drift, missing executables, unset variable names, and repair results |
-| `agents_sync` | Optional `profile`, `dryRun` defaults to `false` | Change and backup counts, affected paths, actions, and unified preview diffs when requested |
+| `agents_sync` | Optional `profile` and `target` or `targets`, `dryRun` defaults to `false` | Change and backup counts, affected paths, actions, and unified preview diffs when requested |
 | `agents_add_mcp` | `name`, `transport` and transport options below | Registration and sync summary. A duplicate name requires `force: true` |
+
+### Select agents for one request
+
+Omit the selectors to use every agent enabled by the project or profile. Pass `target` for one agent or `targets` for a nonempty list of distinct IDs from the [agent table](#dot-agents-ecosystem). The tools reject unknown or inactive targets and requests that supply both selectors. A selection leaves `.agents/config.toml` unchanged.
+
+For example, check Roo Code in a project where it is enabled. Send these arguments to `agents_status`.
+
+```json
+{ "target": "roo" }
+```
+
+To preview just the Antigravity and Continue outputs of a configured `work` profile, call `agents_sync` with these arguments.
+
+```json
+{ "profile": "work", "targets": ["antigravity", "continue"], "dryRun": true }
+```
+
+After reviewing the preview, repeat the same request with `dryRun` set to `false`. Only selected outputs and their manifest entries change. Excluded Codex settings retain their ownership information. The SDK still validates the full active configuration before filtering. Status reports sync health and applicable MCP servers for the selection, with rule and skill counts for the active workspace.
 
 ### Inspect and repair
 
@@ -130,6 +149,8 @@ Use `agents_doctor` with `{"fix":true}` to re-sync, restore missing source direc
 
 `dot-agents-mcp [--dir project] [--home directory] [--read-only]`
 
+Use `dot-agents-mcp --version` to print the package version without starting a session.
+
 - `--home` selects the home used for shared Codex settings. It defaults to the process user's home. Use a separate home for isolated testing. Passing a home through tool arguments is unsupported.
 - The server serializes operations within one process, including reads, because projects can share Codex settings. Avoid concurrent external edits. Separate processes do not share a lock.
 - Writes use the upstream backup and per-file atomic replacement behavior. A failed multi-file sync may require another sync. Inspect `.agents/.backup/` locally and keep it out of version control.
@@ -150,7 +171,7 @@ node dist/cli.js --dir . --read-only
 
 The install script uses `npm ci`. The lockfile pins the CLI release archive and checks its integrity. Use `npm ci` directly on systems without Bash.
 
-`npm test` builds the CLI before running Vitest. Tests use the official SDK client over linked in-memory transports and a spawned stdio process, with isolated project and home directories. CI checks Node 20 and 22. The release workflow checks the version tag and uploads a tested npm tarball for manual publication.
+`npm test` builds the CLI before running Vitest. Tests use the official SDK client over linked in-memory transports and a spawned stdio process, with isolated project and home directories. CI checks Node 20 and 22. The tag workflow checks the version, tests the package and attaches a tarball to a draft GitHub release. npm publication is separate.
 
 ### Embed in a TypeScript host
 
@@ -171,7 +192,7 @@ await server.connect(new StdioServerTransport());
 | [dot-agents-starter-fullstack](https://github.com/hidsp/dot-agents-starter-fullstack) | Next.js and TypeScript starter with project rules and CI checks |
 | [dot-agents-pack-security](https://github.com/hidsp/dot-agents-pack-security) | Installable security rules, audit skill and disabled scanner template |
 
-**CLI 1.3.0** supports 12 agents. The companion server is **dot-agents-mcp 0.1.0**.
+**CLI 1.3.0** supports 12 agents. The companion server is **dot-agents-mcp 0.2.0**.
 
 | Agent | Target | Rule file |
 | --- | --- | --- |

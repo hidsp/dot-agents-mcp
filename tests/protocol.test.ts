@@ -1,3 +1,4 @@
+import pkg from "../package.json" with { type: "json" };
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseConfig, RULE_PATHS, TARGETS } from "dot-agents-cli";
@@ -6,7 +7,7 @@ import { allTargets, fixture } from "./client.js";
 describe.each(["memory", "stdio"] as const)("%s MCP transport", mode => {
   it("negotiates capabilities and lists four tools, one resource and one prompt", async () => {
     const { client, errors } = await fixture(allTargets, mode);
-    expect(client.getServerVersion()).toMatchObject({ name: "dot-agents-mcp", version: "0.1.0" });
+    expect(client.getServerVersion()).toMatchObject({ name: "dot-agents-mcp", version: pkg.version });
     expect((await client.listTools()).tools.map(tool => tool.name).sort()).toEqual([
       "agents_add_mcp", "agents_doctor", "agents_status", "agents_sync",
     ]);
