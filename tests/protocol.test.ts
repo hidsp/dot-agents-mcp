@@ -20,14 +20,15 @@ describe.each(["memory", "stdio"] as const)("%s MCP transport", mode => {
     const { client, ok, put, read, home, errors } = await fixture(allTargets, mode);
     expect(await ok("agents_status")).toMatchObject({ synced: false, rules: 1, skills: 1, servers: 0 });
     const preview = await ok("agents_sync", { dryRun: true });
-    expect(preview).toMatchObject({ dryRun: true, changed: 21, backups: 0 });
+    expect(preview).toMatchObject({ dryRun: true, changed: 22, backups: 0 });
     expect(JSON.stringify(preview)).toContain("--- a/CLAUDE.md");
     expect(JSON.stringify(preview)).toContain("+++ b/CLAUDE.md");
     expect(JSON.stringify(preview)).toContain("+Run tests before merging.");
     for (const file of ["CLAUDE.md", ".agents/.manifest.json", ".mcp.json"]) {
       await expect(read(file)).rejects.toMatchObject({ code: "ENOENT" });
     }
-    expect(await ok("agents_sync")).toMatchObject({ dryRun: false, changed: 21 });
+    expect(await ok("agents_sync")).toMatchObject({ dryRun: false, changed: 22 });
+    expect(await read(".cursor/rules/skill-check.mdc")).toContain("Review the diff.");
     for (const file of ["CLAUDE.md", "AGENTS.md", ".cursor/rules/dot-agents.mdc", ...Object.values(RULE_PATHS)]) {
       expect(await read(file)).toContain("Run tests before merging.");
     }
